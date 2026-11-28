@@ -16,6 +16,7 @@ export function normalizeAgentStatusEvent(
     model: data.model,
     toolName: data.toolName,
     toolInput: data.toolInput,
+    toolDescription: data.toolDescription,
     interactivePrompt: data.interactivePrompt,
     lastAssistantMessage: data.lastAssistantMessage,
     lastAssistantMessageIsToolOutput: data.lastAssistantMessageIsToolOutput,

@@ -5,13 +5,16 @@ import {
   type ProgramStatusPresentation
 } from '../../program-status/presentation'
 import { agentNoUpdateLabel, type AgentRowState } from './agent-row-decay-state'
-import { formatAgentToolPreview } from './agent-row-tool-preview'
+import { formatAgentToolPreview, showsAgentToolPreview } from './agent-row-tool-preview'
+import { plainAgentToolStep, type AgentPlainToolStepLabels } from './agent-plain-tool-step'
 import { agentVerdictStatusLine } from './agent-verdict-status-line'
 
 export type CompactAgentStatusEntry = Parameters<typeof agentVerdictStatusLine>[0] &
   Parameters<typeof formatAgentToolPreview>[0] &
   Pick<AgentStatusEntry, 'updatedAt'> &
-  Partial<Pick<AgentStatusEntry, 'evidenceObservedAt' | 'mainAgent' | 'workingMode'>>
+  Partial<
+    Pick<AgentStatusEntry, 'evidenceObservedAt' | 'mainAgent' | 'workingMode' | 'toolDescription'>
+  >
 
 /** What the agent itself reported, as every compact row reads it (a sidebar card's, a bot row's on
  *  either app); null when it has said nothing yet. */
@@ -22,6 +25,8 @@ export function compactAgentStatusLine(args: {
   now: number
   labels: { stopping: string; monitoring: string }
   lastAssistantMessage?: string
+  /** Bot rows pass plain step wording; workspace rows keep the `tool: input` line. */
+  plainToolSteps?: AgentPlainToolStepLabels
 }): string | null {
   const { entry, state, presentation } = args
   // Program-reported blocks need user attention before other row details.
@@ -47,7 +52,11 @@ export function compactAgentStatusLine(args: {
   if (state === 'working' && entry.workingMode === 'monitoring') {
     return args.labels.monitoring
   }
-  const toolPreview = formatAgentToolPreview(entry, state)
+  const plainStep =
+    args.plainToolSteps && showsAgentToolPreview(state)
+      ? plainAgentToolStep(entry, args.plainToolSteps)
+      : null
+  const toolPreview = plainStep ?? formatAgentToolPreview(entry, state)
   if (toolPreview) {
     return toolPreview
   }

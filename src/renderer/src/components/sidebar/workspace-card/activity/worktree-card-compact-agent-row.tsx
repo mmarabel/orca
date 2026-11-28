@@ -25,6 +25,7 @@ import CacheTimer, { usePromptCacheCountdownForPane } from './CacheTimer'
 import { formatShortTimeAgo } from '@/lib/time-format/short-time-ago'
 import { translate } from '@/i18n/i18n'
 import { compactAgentStatusLine } from '../../../../../../shared/agent-status/presentation/agent-compact-status'
+import type { AgentPlainToolStepLabels } from '../../../../../../shared/agent-status/presentation/agent-plain-tool-step'
 import { getCompactAgentLineOrder } from './worktree-card-compact-agent-line-order'
 import type { ProgramStatusPresentation } from '../../../../../../shared/program-status/presentation'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
@@ -44,7 +45,8 @@ export function getCompactAgentStatus(
   now: number,
   lastAssistantMessageOverride?: string,
   presentation: ProgramStatusPresentation = resolveRowProgramStatus(agent).presentation,
-  t?: Translate
+  t?: Translate,
+  plainToolSteps?: AgentPlainToolStepLabels
 ): string | null {
   const tr = t ?? translate
   return compactAgentStatusLine({
@@ -58,7 +60,8 @@ export function getCompactAgentStatus(
     },
     ...(lastAssistantMessageOverride !== undefined
       ? { lastAssistantMessage: lastAssistantMessageOverride }
-      : {})
+      : {}),
+    ...(plainToolSteps ? { plainToolSteps } : {})
   })
 }
 

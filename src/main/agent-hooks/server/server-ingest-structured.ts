@@ -137,6 +137,7 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
       ...(summary.model ? { model: summary.model } : {}),
       ...(summary.toolName ? { toolName: summary.toolName } : {}),
       ...(summary.toolInput ? { toolInput: summary.toolInput } : {}),
+      ...(summary.toolDescription ? { toolDescription: summary.toolDescription } : {}),
       ...(summary.lastAssistantMessage
         ? { lastAssistantMessage: summary.lastAssistantMessage }
         : {}),

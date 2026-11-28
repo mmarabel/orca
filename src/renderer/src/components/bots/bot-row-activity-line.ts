@@ -6,6 +6,7 @@ import {
   getCompactAgentStatus,
   getCompactAgentTimestamp
 } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
+import type { AgentPlainToolStepLabels } from '../../../../shared/agent-status/presentation/agent-plain-tool-step'
 import {
   selectBotRowLine as selectSharedBotRowLine,
   type BotRowLine,
@@ -15,6 +16,17 @@ import {
 
 export type { BotRowLine, BotRowPlace } from '../../../../shared/bots/bot-row-line'
 export type BotRowLineInput = SharedBotRowLineInput<DashboardAgentRow>
+
+function plainSteps(t: Translate): AgentPlainToolStepLabels {
+  return {
+    command: t('bots.row.stepCommand', 'Running a command'),
+    read: t('bots.row.stepRead', 'Reading a file'),
+    edit: t('bots.row.stepEdit', 'Editing a file'),
+    searchFiles: t('bots.row.stepSearchFiles', 'Searching files'),
+    searchWeb: t('bots.row.stepSearchWeb', 'Searching the web'),
+    browser: t('bots.row.stepBrowser', 'Using the browser')
+  }
+}
 
 // Built per call on the render's t: React Compiler memoizes the pick on its inputs, so a status read
 // through module translate() ("Stopping…", "Monitoring background tasks") kept the previous
@@ -27,7 +39,7 @@ function desktopRows(t: Translate): BotRowLineReader<DashboardAgentRow> {
     live: (row) => row.state === 'working' || row.state === 'blocked' || row.state === 'waiting',
     needsYou: (row) => row.state === 'blocked' || row.state === 'waiting',
     updatedAt: (row) => row.entry.updatedAt,
-    status: (row, now) => getCompactAgentStatus(row, now, undefined, undefined, t),
+    status: (row, now) => getCompactAgentStatus(row, now, undefined, undefined, t, plainSteps(t)),
     at: (row) => getCompactAgentTimestamp(row)
   }
 }

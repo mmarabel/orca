@@ -77,6 +77,7 @@ export function deriveAgentStatusLiveFacts(args: AgentStatusLiveFactsArgs): Agen
       entry.terminalTitle !== existing.terminalTitle ||
       entry.toolName !== existing.toolName ||
       entry.toolInput !== existing.toolInput ||
+      entry.toolDescription !== existing.toolDescription ||
       entry.lastAssistantMessage !== existing.lastAssistantMessage ||
       entry.lastAssistantMessageIsToolOutput !== existing.lastAssistantMessageIsToolOutput ||
       entry.orchestration !== existing.orchestration ||

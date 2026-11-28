@@ -1,6 +1,7 @@
 // Shared tool activity/copy for direct English mobile rows and desktop i18n fallbacks.
 
-import { createToolInputDisplay } from './native-chat-tool-summary'
+import { nativeChatToolInputText } from './native-chat-tool-input-text'
+import { createToolInputDisplay, summarizeToolInput } from './native-chat-tool-summary'
 import { isToolCallBlock, type NativeChatBlock } from '../native-chat-types'
 
 type NativeChatToolCallBlock = Extract<NativeChatBlock, { type: 'tool-call' }>
@@ -44,6 +45,14 @@ export function isCommandToolName(name: string): boolean {
   return COMMAND_TOOL_NAMES.has(name.trim().toLowerCase())
 }
 
+/** The agent's own one-line summary of a shell command (Claude's `description`); never stands in for the command. */
+export function commandToolDescription(name: string, input: unknown): string | undefined {
+  return (
+    (isCommandToolName(name) ? nativeChatToolInputText(input, 'description')?.trim() : '') ||
+    undefined
+  )
+}
+
 export type NativeChatActiveToolDescriptor = {
   key: 'runningPreview' | 'runningCommand' | 'runningNamedPreview' | 'runningNamed'
   toolName: string
@@ -78,7 +87,8 @@ export function formatActiveToolLabel(descriptor: NativeChatActiveToolDescriptor
 export function describeLatestToolCall(call: NativeChatToolCallBlock): string {
   const { toolName, preview, isCommand } = describeActiveToolCall(call)
   if (isCommand) {
-    return preview || toolName
+    const description = commandToolDescription(call.name, call.input)
+    return (description && summarizeToolInput(description)) || preview || toolName
   }
   return preview ? `${toolName} ${preview}` : toolName
 }

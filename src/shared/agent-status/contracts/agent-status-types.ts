@@ -101,6 +101,8 @@ export type AgentStatusEntry = {
   toolName?: string
   /** Short preview of the tool input (e.g. file path, command). */
   toolInput?: string
+  /** The agent's own summary of a shell command; a bot row shows it, every other reader keeps toolInput. */
+  toolDescription?: string
   /** Keep full AskUserQuestion JSON for cards, not toolInput previews; clear when the agent moves on. */
   interactivePrompt?: string
   /** Most recent assistant message preview, when the hook carried one. */
@@ -159,6 +161,7 @@ export type AgentStatusPayload = {
   modelSwitchCommand?: 'orca-model'
   toolName?: string
   toolInput?: string
+  toolDescription?: string
   /** JSON string of the AskUserQuestion tool input, captured live. See the
    *  AgentStatusEntry field for semantics. Not truncated like toolInput. */
   interactivePrompt?: string
@@ -199,6 +202,7 @@ export function pickParsedAgentStatusPayload(
     ...(row.modelSwitchCommand ? { modelSwitchCommand: row.modelSwitchCommand } : {}),
     ...(row.toolName !== undefined ? { toolName: row.toolName } : {}),
     ...(row.toolInput !== undefined ? { toolInput: row.toolInput } : {}),
+    ...(row.toolDescription !== undefined ? { toolDescription: row.toolDescription } : {}),
     ...(row.interactivePrompt !== undefined ? { interactivePrompt: row.interactivePrompt } : {}),
     ...(row.lastAssistantMessage !== undefined
       ? { lastAssistantMessage: row.lastAssistantMessage }
@@ -323,6 +327,10 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
       : {}),
     toolName: normalizeOptionalField(obj.toolName, AGENT_STATUS_TOOL_NAME_MAX_LENGTH),
     toolInput: normalizeOptionalField(obj.toolInput, AGENT_STATUS_TOOL_INPUT_MAX_LENGTH),
+    toolDescription: normalizeOptionalField(
+      obj.toolDescription,
+      AGENT_STATUS_TOOL_INPUT_MAX_LENGTH
+    ),
     interactivePrompt: normalizeInteractivePromptField(
       obj.interactivePrompt,
       AGENT_STATUS_INTERACTIVE_PROMPT_MAX_LENGTH

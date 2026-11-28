@@ -27,6 +27,7 @@ import { agentJournalLinkageFields } from '../journal/agent-session-journal-prod
 import { itemBlocks } from './structured-agent-session-item-blocks'
 import { agentJournalItemRowOrigin } from '../journal/agent-session-journal-position'
 import { AGENT_STATUS_TOOL_NAME_MAX_LENGTH } from '../../agent-status/contracts/agent-status-types'
+import { commandToolDescription } from '../../native-chat/tools/native-chat-tool-activity'
 import { describeToolInput } from '../../native-chat/tools/native-chat-tool-summary'
 import { statusStructuredAgentSessionToolCall } from './structured-agent-session-live-turn'
 import {
@@ -176,6 +177,7 @@ export type StructuredAgentSessionStatusProjection = Pick<
    *  these on any state that carries them. */
   toolName?: string
   toolInput?: string
+  toolDescription?: string
   lastAssistantMessage?: string
   /** Idle-only latest-request verdict: turn outcome, host-observed end if absent, or refused-send failure. */
   turnOutcome?: AgentTurnOutcome
@@ -234,6 +236,12 @@ export function projectStructuredAgentSessionStatusState(
         AGENT_STATUS_TOOL_INPUT_MAX_LENGTH
       )
     : undefined
+  const toolDescription = statusToolCall
+    ? normalizeOptionalField(
+        commandToolDescription(statusToolCall.name, statusToolCall.input),
+        AGENT_STATUS_TOOL_INPUT_MAX_LENGTH
+      )
+    : undefined
   const workingSends = status === 'working' ? submissions : []
   const lastAssistantMessage = normalizeOptionalField(
     currentStructuredAgentSessionAnswer(items, workingSends, bodyOf, botSession, currentFence),
@@ -262,6 +270,7 @@ export function projectStructuredAgentSessionStatusState(
       latestPrompt: normalizePromptField(latestPrompt),
       ...(toolName ? { toolName } : {}),
       ...(toolInput ? { toolInput } : {}),
+      ...(toolDescription ? { toolDescription } : {}),
       ...(lastAssistantMessage ? { lastAssistantMessage } : {}),
       ...(turnOutcome ? { turnOutcome } : {}),
       ...(statusStartedAt !== undefined ? { statusStartedAt } : {}),

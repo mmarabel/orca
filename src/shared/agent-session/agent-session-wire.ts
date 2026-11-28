@@ -239,6 +239,8 @@ export type AgentSessionStatusSummary = {
    *  is 'working'. */
   toolName?: string
   toolInput?: string
+  /** The agent's own one-line summary of a shell command; shown on bot rows, never in place of toolInput. */
+  toolDescription?: string
   /** Preview of the newest assistant prose, so a settled row says what the agent said. */
   lastAssistantMessage?: string
   /** Latest request verdict only while idle; never carry it on running/blocked states. Absent or unknown arms mean unknown, never success. Published as mainAgent.outcome in agent status. */

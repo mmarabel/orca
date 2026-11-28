@@ -14,6 +14,7 @@ import {
   normalizeOptionalField
 } from '../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { AGENT_STATUS_TOOL_NAME_MAX_LENGTH } from '../../../shared/agent-status/contracts/agent-status-types'
+import { commandToolDescription } from '../../../shared/native-chat/tools/native-chat-tool-activity'
 import { describeToolInput } from '../../../shared/native-chat/tools/native-chat-tool-summary'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
 import { readJournalSqlOrcaStopCut } from './journal-sql-status-cuts'
@@ -90,6 +91,12 @@ export function readJournalSqlStatusState(
   const toolInput = block
     ? normalizeOptionalField(describeToolInput(block.input), AGENT_STATUS_TOOL_INPUT_MAX_LENGTH)
     : undefined
+  const toolDescription = block
+    ? normalizeOptionalField(
+        commandToolDescription(block.name, block.input),
+        AGENT_STATUS_TOOL_INPUT_MAX_LENGTH
+      )
+    : undefined
   const request = status === 'idle' ? requests.latestRequest : null
   const turnOutcome = nativeChatStatusRequestOutcome(
     request,
@@ -122,6 +129,7 @@ export function readJournalSqlStatusState(
       latestPrompt: requests.latestPrompt,
       ...(toolName ? { toolName } : {}),
       ...(toolInput ? { toolInput } : {}),
+      ...(toolDescription ? { toolDescription } : {}),
       ...(requests.lastAssistantMessage
         ? { lastAssistantMessage: requests.lastAssistantMessage }
         : {}),
